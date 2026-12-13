@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Byakta Cantya — Game Developer & Kreator Konten</title>
+<meta name="description" content="Portofolio Byakta Cantya: game edukasi anak (Godot & HTML5), matematika Singapore, dan produksi video.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Inter,system-ui,sans-serif;color:#23403a;background:#fdfaf3}
+  h1,h2,h3,.font-disp{font-family:Fredoka,Inter,sans-serif}
+  /* NAV */
+  nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:3px solid #b9e7a0}
+  nav .in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:18px}
+  nav .brand{font-family:Fredoka;font-weight:700;font-size:22px;color:#2e5b34;text-decoration:none}
+  nav .links{margin-left:auto;display:flex;gap:16px;flex-wrap:wrap}
+  nav .links a{color:#3d6b48;text-decoration:none;font-weight:700;font-size:15px}
+  nav .links a:hover{color:#e07b1f}
+  .btn{display:inline-block;background:#58b368;color:#fff;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:999px;box-shadow:0 4px 0 #3c8a4c}
+  .btn:hover{background:#4aa858}
+  .btn.alt{background:#ffb84d;box-shadow:0 4px 0 #d98a1f;color:#4a3208}
+  /* HERO */
+  .hero{background:linear-gradient(180deg,#5ec8fa,#a8e6ff 55%,#b9e7a0);padding:64px 20px 72px;text-align:center}
+  .hero .badge{display:inline-block;background:#fff;border-radius:999px;padding:6px 16px;font-weight:800;color:#2e5b34;font-size:14px;box-shadow:0 3px 0 rgba(46,91,52,.25)}
+  .hero h1{font-size:54px;margin:14px 0 6px;color:#173d22;line-height:1.05}
+  .hero p{font-size:19px;max-width:640px;margin:8px auto 24px;color:#2c4a3e;font-weight:600}
+  .hero .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .hero .stats{display:flex;gap:14px;justify-content:center;margin-top:30px;flex-wrap:wrap}
+  .stat{background:rgba(255,255,255,.9);border-radius:18px;padding:12px 20px;min-width:130px;box-shadow:0 4px 0 rgba(46,91,52,.18)}
+  .stat b{display:block;font-size:26px;color:#e07b1f;font-family:Fredoka}
+  .stat span{font-size:13px;font-weight:700;color:#5b7a68}
+  /* SECTION */
+  section{max-width:1080px;margin:0 auto;padding:56px 20px 10px}
+  section h2{font-size:34px;color:#2e5b34;margin:0 0 8px}
+  section .lead{color:#5b7a68;font-size:17px;max-width:720px;margin:0 0 26px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+  .card{background:#fff;border:3px solid #dcedc8;border-radius:24px;overflow:hidden;box-shadow:0 6px 0 #d9e8c8;transition:transform .18s,box-shadow .18s}
+  .card:hover{transform:translateY(-5px);box-shadow:0 12px 22px rgba(46,91,52,.18)}
+  .card img{width:100%;height:210px;object-fit:cover;display:block;background:#a8e6ff}
+  .card .body{padding:16px 18px 20px}
+  .card h3{margin:0 0 6px;font-size:21px;color:#23403a}
+  .card p{margin:0;color:#5b7a68;font-size:15px;line-height:1.55}
+  .tags{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+  .tag{background:#eef7e6;color:#3d6b48;font-size:12.5px;font-weight:800;border-radius:999px;padding:4px 11px}
+  .card .btn{margin-top:14px;font-size:14px;padding:9px 18px}
+  .chips{display:flex;gap:10px;flex-wrap:wrap}
+  .chip{background:#fff;border:3px solid #b9e7a0;border-radius:999px;padding:9px 18px;font-weight:800;color:#2e5b34;font-size:15px}
+  .about{background:#fff;border:3px solid #dcedc8;border-radius:24px;padding:26px 28px;box-shadow:0 6px 0 #d9e8c8}
+  .about p{font-size:16.5px;line-height:1.7;color:#3d5a4c;margin:0 0 12px}
+  footer{margin-top:70px;background:#23403a;color:#cfe8d8;text-align:center;padding:34px 20px}
+  footer a{color:#ffb84d;font-weight:700}
+  .reveal{opacity:0;transform:translateY(18px);transition:all .6s ease}
+  .reveal.show{opacity:1;transform:none}
+  @media(max-width:640px){.hero h1{font-size:38px}nav .links{display:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="in">
+    <a class="brand" href="#atas">🌱 Byakta Cantya</a>
+    <div class="links">
+      <a href="#tentang">Tentang</a>
+      <a href="#karya">Karya</a>
+      <a href="#keahlian">Keahlian</a>
+      <a href="#kontak">Kontak</a>
+      <a href="https://github.com/bonarwahyu-netizen" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="atas">
+  <span class="badge">Game Developer · Kreator Konten · Indonesia</span>
+  <h1>Halo, saya Byakta Cantya</h1>
+  <p>Saya membuat game edukasi anak yang benar-benar mengajarkan konsep — dari matematika Singapore
+     sampai membaca — dengan bantuan Godot, HTML5, dan alur produksi video berbasis AI.</p>
+  <div class="cta">
+    <a class="btn" href="#karya">Lihat Karya Saya</a>
+    <a class="btn alt" href="game/">🎮 Mainkan Game Matematika</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>3+</b><span>Game Anak</span></div>
+    <div class="stat"><b>100</b><span>Judul Buku Direncanakan</span></div>
+    <div class="stat"><b>221</b><span>Uji QA Otomatis Lolos</span></div>
+    <div class="stat"><b>35</b><span>E-Book Nonfiksi</span></div>
+  </div>
+</header>
+
+<section id="tentang">
+  <h2>Tentang Saya</h2>
+  <p class="lead">Pengembang independen yang fokus pada produk edukasi anak dan konten orisinal berbahasa Indonesia.</p>
+  <div class="about reveal">
+    <p>Saya membangun game edukasi untuk anak usia 4–7 tahun dengan pendekatan ilmiah: kurikulum
+       **Singapore Math (Concrete–Pictorial–Abstract)**, riset perkembangan anak, dan pengujian kualitas
+       otomatis yang ketat — setiap modul permainan harus terbukti bisa diselesaikan dan tidak macet sebelum dirilis.</p>
+    <p>Selain game, saya memproduksi konten video (drama dan animasi) dengan pipeline AI lokal,
+       menulis dan memproduksi puluhan e-book nonfiksi, serta mengotomatiskan pekerjaan kreatif
+       dengan Python dan berbagai alat terbuka (Godot, HTML5, FFmpeg).</p>
+    <p>Filosofi saya sederhana: **anak belajar paling baik saat bermain** — jadi setiap karya saya
+       dirancang agar terasa seperti bermain, tetapi tetap mengukur dan menumbuhkan kemampuan yang sesungguhnya.</p>
+  </div>
+</section>
+
+<section id="karya">
+  <h2>Karya Pilihan</h2>
+  <p class="lead">Game dan produk yang sudah jadi dan teruji — klik untuk mencoba demonya langsung di browser.</p>
+  <div class="grid">
+
+    <article class="card reveal">
+      <img src="assets/matematika_menu.jpg" alt="Game Matematika Anak — menu permainan">
+      <div class="body">
+        <h3>Game Matematika Anak — Singapore Math</h3>
+        <p>7 permainan dalam satu aplikasi: Sarang Telur (ten-frame &amp; number bonds), Letusin Balon angka 1–10,
+           Mobil Es Krim, Susun Kereta, Pancing Ikan, Labirin Angka, dan Puzzle Hewan. Setiap permainan wajib
+           dimainkan 30× berhasil sebelum dinyatakan tuntas.</p>
+        <div class="tags"><span class="tag">HTML5</span><span class="tag">Android</span><span class="tag">Singapore Math</span><span class="tag">QA Otomatis</span></div>
+        <a class="btn" href="game/">▶ Mainkan di Browser</a>
+      </div>
+    </article>
+
+    <article class="card reveal">
+      <img src="assets/byakta_menu.jpg" alt="Byakta Jejak — menu utama game">
+      <div class="body">
+        <h3>Byakta Jejak</h3>
+        <p>Game Godot untuk anak: menebalkan huruf/angka/bentuk, labirin angka, pancing simbol,
+           toko es krim, susun kereta, letusin balon, puzzle hewan, dan balapan mobil —
+           dengan maskot Kunang dan progres bintang.</p>
+        <div class="tags"><span class="tag">Godot 4</span><span class="tag">Android</span><span class="tag">Anak 4–7 th</span></div>
+      </div>
+    </article>
+
+    <article class="card reveal">
+      <img src="assets/kebun_feature.jpg" alt="Kebun Kecil — game mencocokkan hewan">
+      <div class="body">
+        <h3>Kebun Kecil</h3>
+        <p>Game mencocokkan hewan kebun untuk anak usia dini: lembut, tanpa timer, tanpa hukuman —
+           dirancang untuk sesi bermain pendek bersama orang tua.</p>
+        <div class="tags"><span class="tag">Godot 4</span><span class="tag">Web &amp; Android</span><span class="tag">Usia Dini</span></div>
+      </div>
+    </article>
+
+    <article class="card reveal">
+      <img src="assets/matematika_feature.jpg" alt="Riset dan produksi konten edukasi">
+      <div class="body">
+        <h3>Riset &amp; Produksi Konten</h3>
+        <p>Riset mendalam kurikulum Singapore Math, perkembangan anak, dan desain game — lalu diterapkan
+           langsung menjadi produk: sistem QA otomatis (221 pemeriksaan) membuat bug ditemukan oleh tim,
+           bukan oleh pengguna.</p>
+        <div class="tags"><span class="tag">Riset Kurikulum</span><span class="tag">QA Otomatis</span><span class="tag">Video AI</span></div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section id="keahlian">
+  <h2>Keahlian</h2>
+  <p class="lead">Alat dan bidang yang saya pakai sehari-hari untuk membangun karya di atas:</p>
+  <div class="chips reveal">
+    <span class="chip">🎮 Godot 4 / GDScript</span>
+    <span class="chip">🌐 HTML5 · JavaScript</span>
+    <span class="chip">🐍 Python &amp; Otomasi</span>
+    <span class="chip">🧮 Singapore Math (CPA)</span>
+    <span class="chip">🧪 QA Otomatis (jsdom, Playwright)</span>
+    <span class="chip">🎬 Produksi Video AI</span>
+    <span class="chip">📚 Penulisan E-Book</span>
+    <span class="chip">🎨 Desain Game Anak</span>
+  </div>
+</section>
+
+<section id="kontak">
+  <h2>Kontak</h2>
+  <p class="lead">Terbuka untuk kolaborasi game edukasi, konten anak, dan proyek visual lainnya.</p>
+  <div class="about reveal" style="text-align:center">
+    <p style="font-size:19px">Kunjungi kode dan proyek saya di GitHub:</p>
+    <p><a class="btn" href="https://github.com/bonarwahyu-netizen" target="_blank" rel="noopener">github.com/bonarwahyu-netizen ↗</a></p>
+    <p style="color:#8aa893;font-size:14px">Email &amp; media sosial lain menyusul — silakan hubungi lewat GitHub untuk proyek pertama.</p>
+  </div>
+</section>
+
+<footer>
+  <div>© 2026 Byakta Cantya — Dibangun dengan ❤️ dari katalog karya saya sendiri.</div>
+  <div style="margin-top:8px;font-size:13px;color:#8fc3a1">Game Matematika Anak dapat dimainkan langsung di <a href="game/">halaman game</a> situs ini.</div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("show"); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+</script>
+</body>
+</html>

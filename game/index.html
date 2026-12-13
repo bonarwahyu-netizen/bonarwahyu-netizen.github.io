@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Game Matematika Anak — Singapore Math</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;font-family:"Baloo 2","Comic Sans MS","Segoe UI",system-ui,sans-serif;touch-action:manipulation;background:#79c7f2;color:#4a3421}
+  #app{position:relative;max-width:560px;margin:0 auto;height:100dvh;overflow:hidden}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column}
+  .screen.on{display:flex}
+  /* header & bilah bersama */
+  .hdr{margin:10px;background:rgba(255,255,255,.96);border:4px solid #58b368;border-radius:22px;box-shadow:0 5px 0 rgba(46,125,50,.3),0 8px 18px rgba(0,0,0,.14);padding:9px 12px;display:flex;align-items:center;gap:10px;z-index:5}
+  .hdr .ttl{flex:1;font-size:19px;font-weight:900;color:#2e5b34;line-height:1.15}
+  .hdr .ttl small{display:block;font-size:13.5px;font-weight:800;color:#b96a00}
+  .hdr .ttl small.progLine{color:#2f9e44;font-size:12px;margin-top:1px}
+  .talkBtn{width:60px;height:60px;min-width:60px;border-radius:50%;border:none;background:#ffb84d;font-size:28px;box-shadow:0 4px 0 #d98a1f;cursor:pointer}
+  .talkBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #d98a1f}
+  .bottomBar{margin:8px 10px 10px;background:rgba(255,255,255,.95);border:3px solid #8fce9b;border-radius:24px;padding:9px;display:flex;gap:10px;box-shadow:0 6px 16px rgba(0,0,0,.18);z-index:5}
+  .barBtn{flex:1;min-height:62px;border-radius:18px;border:none;font-size:18px;font-weight:900;font-family:inherit;cursor:pointer}
+  .barBtn:active{transform:translateY(3px)}
+  .bMenu{background:#e9ecef;color:#495057;box-shadow:0 4px 0 #adb5bd}
+  .bAgain{background:#ffd43b;color:#7a4b16;box-shadow:0 4px 0 #d9a41f}
+  .stage{flex:1;position:relative;overflow:hidden}
+  .praise{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:8;background:rgba(255,255,255,.96);border:3px solid #ffb84d;border-radius:20px;padding:8px 16px;font-weight:900;font-size:16px;display:none;max-width:92%;text-align:center;box-shadow:0 5px 14px rgba(0,0,0,.18)}
+  .confetti{position:fixed;top:-14px;width:11px;height:15px;border-radius:3px;z-index:60;pointer-events:none;animation:fall 1.7s ease-in forwards}
+  @keyframes fall{to{transform:translateY(108vh) rotate(560deg);opacity:.25}}
+  @keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+  .wiggle{animation:wiggle .4s ease 2}
+  /* ===== MENU ===== */
+  #menuScreen{background:linear-gradient(#5ec8fa,#a8e6ff 55%,#b9e7a0);justify-content:center}
+  #menuHead{margin:16px 12px 4px;background:rgba(255,255,255,.97);border:4px solid #58b368;border-radius:24px;padding:12px;text-align:center;box-shadow:0 5px 0 rgba(46,125,50,.3)}
+  #menuHead h1{margin:2px 0 0;font-size:27px;color:#2e5b34}
+  #menuHead p{margin:2px 0 4px;font-weight:800;color:#b96a00;font-size:14.5px}
+  #menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px;overflow-y:auto}
+  .cardBtn{border:4px solid;border-radius:24px;padding:12px 8px 10px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:132px;box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform .08s}
+  .cardBtn:active{transform:translateY(4px)}
+  .cardBtn .ic{font-size:44px;line-height:1.1}
+  .cardBtn .nm{font-size:18px;font-weight:900}
+  .cardBtn .ds{font-size:12.5px;font-weight:700;opacity:.75;text-align:center;line-height:1.2}
+  /* ===== TELUR ===== */
+  #telurStage{background:linear-gradient(#5ec8fa,#a8e6ff 42%,#b9e7a0 76%,#58b368)}
+  #hen{position:absolute;left:1%;bottom:32%;width:37%;z-index:3;animation:bob 2.6s ease-in-out infinite;transform-origin:bottom center}
+  @keyframes bob{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.4deg)}}
+  #hen.pecking{animation:peck .5s ease 2}
+  @keyframes peck{0%,100%{transform:rotate(0)}40%{transform:rotate(7deg) translateY(4px)}}
+  #nestWrap{position:absolute;left:33%;right:4%;bottom:30%;z-index:4}
+  #nestSvg{width:100%;display:block;filter:drop-shadow(0 8px 8px rgba(90,50,10,.25))}
+  .eggSlot{position:absolute;width:17.5%;height:36%;display:flex;align-items:center;justify-content:center;background:rgba(255,240,200,.4);border:3px dashed rgba(146,100,32,.6);border-radius:50%}
+  .egg{width:88%;aspect-ratio:52/64;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 28%,#fff,#ffeec2 55%,#f3cf8a);border:3px solid #d9a84e;box-shadow:inset -4px -6px 0 rgba(217,168,78,.35),0 3px 0 rgba(146,100,32,.5);cursor:pointer;animation:pop .38s cubic-bezier(.34,1.56,.64,1);transition:all .55s ease}
+  .egg.dot{width:54%;aspect-ratio:1;border-radius:50%;background:#ffb84d;border-color:#d98a1f}
+  #basketArea{position:absolute;left:8px;right:8px;bottom:94px;z-index:4;text-align:center}
+  #basketLabel{display:inline-block;background:rgba(255,255,255,.92);border-radius:20px;padding:3px 16px;font-weight:900;font-size:14.5px;color:#7a4b16;margin-bottom:6px;box-shadow:0 3px 0 rgba(122,75,22,.35)}
+  #basket{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+  .basketEgg{width:46px;height:57px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 28%,#fff,#fff6dd 55%,#f7deb0);border:3px solid #d9a84e;box-shadow:0 4px 0 #b98433,inset -4px -6px 0 rgba(217,168,78,.3);cursor:pointer;animation:pop .3s ease}
+  .basketEgg:active{transform:translateY(3px)}
+  #phaseCard{position:absolute;left:50%;transform:translateX(-50%);bottom:210px;z-index:6;display:none;background:rgba(255,255,255,.97);border:4px solid #ffb84d;border-radius:22px;box-shadow:0 6px 0 rgba(217,138,31,.4),0 10px 22px rgba(0,0,0,.2);padding:10px 16px 12px;text-align:center;min-width:246px}
+  #bondBar{display:none;justify-content:center;margin:2px auto 4px}
+  .bondPart{border:4px solid #4a3421;padding:6px 4px;font-size:26px;font-weight:900;min-width:76px;color:#4a3421}
+  .bondPart.a{border-radius:14px 0 0 14px;background:#ffd27a}
+  .bondPart.b{border-radius:0 14px 14px 0;border-left:none;background:#ffe9b8}
+  #bigNum{display:none;font-size:74px;font-weight:900;color:#e07b1f;line-height:1;animation:pop .45s ease}
+  .bigAgain{display:none;min-width:190px;min-height:60px;font-size:21px;font-weight:900;border:none;border-radius:40px;background:#58b368;color:#fff;box-shadow:0 5px 0 #3c8a4c;cursor:pointer;margin:8px auto 0;font-family:inherit}
+  /* ===== BALON ===== */
+  #balonArea{position:absolute;inset:0}
+  .balon{position:absolute;width:104px;height:138px;cursor:pointer;will-change:transform}
+  .balon svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 6px rgba(0,0,0,.18))}
+  .balon .num{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:44px;font-weight:900;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.28)}
+  /* ===== ESKRIM ===== */
+  #truckWrap{position:relative;z-index:3;margin:2px auto 0;width:94%;max-width:520px}
+  #coneZone{position:relative;z-index:3;height:168px;margin-top:-108px;display:flex;justify-content:flex-start;padding-left:17%;align-items:flex-end}
+  #coneStack{position:relative;width:110px;height:180px}
+  .scoop{position:absolute;left:50%;transform:translateX(-50%);width:92px;height:78px;border-radius:50%;border:4px solid rgba(74,52,33,.55);display:flex;align-items:center;justify-content:center;font-size:30px;animation:pop .35s cubic-bezier(.34,1.56,.64,1);box-shadow:inset -8px -10px 0 rgba(0,0,0,.08)}
+  #cone{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:84px;height:92px;background:linear-gradient(#e8a558,#c97e2c);clip-path:polygon(0 0,100% 0,50% 100%);border-radius:0 0 12px 12px}
+  #tray{position:relative;z-index:3;display:flex;gap:10px;justify-content:center;padding:4px 12px 10px}
+  .trayBtn{flex:1;max-width:118px;min-height:104px;border-radius:22px;border:4px solid;background:#fff;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 6px}
+  .trayBtn:active{transform:translateY(3px) scale(.97)}
+  .trayBtn .sc{width:64px;height:56px;border-radius:50%;border:3px solid rgba(74,52,33,.5);display:flex;align-items:center;justify-content:center;font-size:27px;box-shadow:inset -6px -8px 0 rgba(0,0,0,.08)}
+  .trayBtn .rn{font-size:14px;font-weight:900;color:#4a3421}
+  /* ===== KERETA ===== */
+  #station{position:relative;padding-top:4px}
+  #trainTrack{position:relative;height:190px;margin-top:15vh}
+  #loco{position:absolute;right:10px;bottom:24px;width:300px}
+  #rail{position:absolute;left:0;right:0;bottom:16px;height:14px;background:repeating-linear-gradient(90deg,#8a5a2b 0 14px,#6e451c 14px 30px);border-top:5px solid #868e96;border-bottom:5px solid #868e96}
+  #attachedCars{position:absolute;bottom:22px;right:308px;display:flex;gap:6px}
+  .car{width:96px;height:104px;position:relative;animation:pop .4s cubic-bezier(.34,1.56,.64,1)}
+  .car .sym{position:absolute;left:50%;top:34%;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:14px;padding:1px 12px;text-align:center;font-size:36px;font-weight:900;color:#4a3421;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+  #carChoices{display:flex;gap:10px;justify-content:center;padding:10px 12px 4px;margin-top:5vh}
+  .choiceCar{width:118px;height:124px;border-radius:20px;border:4px solid;background:#fff;cursor:pointer;position:relative;font-family:inherit;padding:0}
+  .choiceCar:active{transform:translateY(3px)}
+  .choiceCar .sym{position:absolute;left:50%;top:30%;transform:translateX(-50%);background:rgba(255,255,255,.93);border-radius:14px;padding:1px 14px;text-align:center;font-size:40px;font-weight:900;color:#4a3421;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+  /* ===== PANCING ===== */
+  #pond{position:absolute;inset:0}
+  .fishBtn{position:absolute;width:158px;height:104px;border:none;background:none;cursor:pointer;padding:0;font-family:inherit}
+  .fishBtn svg{width:100%;height:100%;display:block}
+  .fishBtn .fsym{position:absolute;left:50%;top:50%;transform:translate(-38%,-55%);background:rgba(255,255,255,.94);border:3px solid #4a7561;border-radius:12px;min-width:44px;padding:1px 6px;font-size:27px;font-weight:900;color:#23483a;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+  .fishBtn:active{transform:scale(.95)}
+  /* ===== LABIRIN ===== */
+  #mazeWrap{position:relative;margin:0 auto;width:min(96vw,560px)}
+  #mazeSvg{width:100%;display:block}
+  #bearToken{position:absolute;width:15%;transition:left .3s ease,top .3s ease;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+  /* ===== PUZZLE ===== */
+  #puzzBoard{position:relative;z-index:3;margin:8px auto 0;width:min(88vw,380px);aspect-ratio:1}
+  #puzzGuide{position:absolute;inset:0;opacity:.28}
+  .puzzSlot{position:absolute;border:3px solid rgba(255,255,255,.85);border-radius:10px;background:rgba(255,255,255,.14);overflow:hidden}
+  .puzzSlot svg{width:100%;height:100%;display:block}
+  #puzzTray{position:relative;z-index:3;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 14px 2px}
+  .puzzPiece{width:76px;height:76px;border-radius:12px;border:3px solid #fff;overflow:hidden;padding:0;background:#fff;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+  .puzzPiece.sel{outline:5px solid #ffb84d;transform:scale(1.07)}
+  .puzzPiece svg{width:100%;height:100%;display:block}
+  /* panel orang tua (menu) */
+  #parentWrap{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(30,20,10,.5);padding:16px}
+  #parentPanel{background:#fff;border:5px solid #b197fc;border-radius:24px;padding:18px;width:100%;max-width:430px;max-height:92%;overflow:auto}
+  #parentPanel h2{margin:0 0 8px;font-size:20px}
+  #parentPanel label{display:block;font-size:16px;margin:10px 0;min-height:44px}
+  #parentPanel select{min-height:52px;width:100%;font-size:17px;font-family:inherit;border-radius:12px}
+  #progGrid{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+  .progCell{width:46px;height:46px;border-radius:14px;background:#f3ead8;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
+  .progCell.done{background:#bfe3c6;border:3px solid #58b368}
+  .pBtn{min-height:52px;border-radius:30px;border:none;padding:10px 18px;font-weight:900;font-size:16px;cursor:pointer;margin:8px 4px 0 0;font-family:inherit}
+  #closeParent{background:#ffb84d} #resetProg{background:#f2d7d7}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= MENU ================= -->
+  <section class="screen on" id="menuScreen">
+    <div id="menuHead">
+      <div style="font-size:38px;line-height:1">🐣</div>
+      <h1>Game Matematika</h1>
+      <p>Pilih permainanmu!</p>
+    </div>
+    <div id="menuGrid">
+      <button class="cardBtn" data-go="telur" style="background:#ffe9b8;border-color:#d9a84e"><span class="ic">🪺</span><span class="nm">Sarang Telur</span><span class="ds">Isi sarang sampai penuh</span></button>
+      <button class="cardBtn" data-go="balon" style="background:#ffd6e0;border-color:#f06595"><span class="ic">🎈</span><span class="nm">Letusin Balon</span><span class="ds">Letuskan balon angkanya!</span></button>
+      <button class="cardBtn" data-go="eskrim" style="background:#ffe3e3;border-color:#fa5252"><span class="ic">🍦</span><span class="nm">Mobil Es Krim</span><span class="ds">Buatkan pesanan penjual</span></button>
+      <button class="cardBtn" data-go="kereta" style="background:#d3f9d8;border-color:#37b24d"><span class="ic">🚂</span><span class="nm">Susun Kereta</span><span class="ds">Pasang gerbong berurutan</span></button>
+      <button class="cardBtn" data-go="pancing" style="background:#d0ebff;border-color:#339af0"><span class="ic">🎣</span><span class="nm">Pancing Ikan</span><span class="ds">Tangkap ikan yang benar</span></button>
+      <button class="cardBtn" data-go="labirin" style="background:#e5dbff;border-color:#9775fa"><span class="ic">🧸</span><span class="nm">Labirin Angka</span><span class="ds">Beruang mencari 1 sampai 10</span></button>
+      <button class="cardBtn" data-go="puzzle" style="background:#fff3bf;border-color:#f08c00"><span class="ic">🧩</span><span class="nm">Puzzle Hewan</span><span class="ds">Susun gambar hewan</span></button>
+      <button class="cardBtn" id="menuParent" style="background:#e5dbff;border-color:#9775fa"><span class="ic">⚙️</span><span class="nm">Orang Tua</span><span class="ds">Pengaturan &amp; progres</span></button>
+    </div>
+  </section>
+
+  <!-- ================= TELUR ================= -->
+  <section class="screen" id="scr-telur">
+    <div class="hdr"><div class="ttl">Sarang Telur<small id="telurTarget">Ayo isi sarang!</small><small class="progLine" id="prog-telur">Progres: 0/30</small></div>
+      <button class="talkBtn" data-say="telur">🔊</button></div>
+    <div class="stage" id="telurStage">
+      <svg viewBox="0 560 720 340" preserveAspectRatio="xMidYMax slice" style="position:absolute;left:0;right:0;bottom:0;width:100%;height:240px">
+        <path d="M0 620 Q200 540 400 610 T720 600 V900 H0Z" fill="#b9e7a0"/>
+        <path d="M0 760 Q260 690 520 750 T720 740 V900 H0Z" fill="#58b368"/>
+        <g fill="#58b368"><circle cx="60" cy="700" r="44"/><circle cx="668" cy="714" r="48"/></g>
+        <g fill="#ff6b6b"><circle cx="40" cy="692" r="8"/><circle cx="690" cy="706" r="8"/></g>
+      </svg>
+      <svg viewBox="0 0 260 150" style="position:absolute;top:86px;right:4px;width:150px;z-index:2" aria-hidden="true">
+        <circle cx="196" cy="58" r="34" fill="#ffe066" stroke="#e89b0c" stroke-width="6"/>
+        <circle cx="184" cy="52" r="4" fill="#35211c"/><circle cx="208" cy="52" r="4" fill="#35211c"/>
+        <path d="M186 66 q10 8 20 0" fill="none" stroke="#35211c" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="176" cy="64" rx="7" ry="4.5" fill="#ff9e7a"/><ellipse cx="216" cy="64" rx="7" ry="4.5" fill="#ff9e7a"/>
+        <g fill="#fff" opacity=".95"><ellipse cx="66" cy="84" rx="52" ry="24"/><ellipse cx="94" cy="70" rx="38" ry="26"/><ellipse cx="36" cy="74" rx="30" ry="18"/></g>
+      </svg>
+      <svg id="hen" viewBox="0 0 300 300" aria-hidden="true">
+        <ellipse cx="150" cy="272" rx="86" ry="16" fill="rgba(60,40,10,.18)"/>
+        <path d="M118 262 q-10 22 -22 26 M182 262 q10 22 22 26" stroke="#f76707" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <ellipse cx="150" cy="205" rx="92" ry="78" fill="#ffffff" stroke="#563b3b" stroke-width="7"/>
+        <path d="M84 180 q38 30 8 66 q-30 14 -52 -6 q22 -34 44 -60Z" fill="#f1f3f5" stroke="#563b3b" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M216 180 q-38 30 -8 66 q30 14 52 -6 q-22 -34 -44 -60Z" fill="#f1f3f5" stroke="#563b3b" stroke-width="6" stroke-linejoin="round"/>
+        <circle cx="150" cy="118" r="74" fill="#ffffff" stroke="#563b3b" stroke-width="7"/>
+        <path d="M98 66 q10 -34 38 -30 q-4 22 -16 30 q16 -18 34 -12 q2 20 -12 30 q-24 10 -44 -18Z" fill="#ff6b6b" stroke="#563b3b" stroke-width="6" stroke-linejoin="round"/>
+        <path d="M206 92 q26 10 22 34 q-16 8 -30 -4 q-2 -20 8 -30Z" fill="#ff8787" stroke="#563b3b" stroke-width="6" stroke-linejoin="round"/>
+        <ellipse cx="122" cy="116" rx="10" ry="14" fill="#35211c"/><ellipse cx="178" cy="116" rx="10" ry="14" fill="#35211c"/>
+        <circle cx="126" cy="111" r="3.6" fill="#fff"/><circle cx="182" cy="111" r="3.6" fill="#fff"/>
+        <ellipse cx="100" cy="142" rx="14" ry="9" fill="#ffa8b8"/><ellipse cx="200" cy="142" rx="14" ry="9" fill="#ffa8b8"/>
+        <path d="M136 132 L164 132 L150 152 Z" fill="#fd9224" stroke="#563b3b" stroke-width="5" stroke-linejoin="round"/>
+        <path d="M132 158 q18 14 36 0" fill="none" stroke="#563b3b" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      <div id="nestWrap">
+        <svg id="nestSvg" viewBox="0 0 360 210" aria-hidden="true">
+          <path d="M18 78 Q180 128 342 78 L318 168 Q180 208 42 168 Z" fill="#d9a84e" stroke="#8a5a16" stroke-width="7" stroke-linejoin="round"/>
+          <path d="M34 106 Q180 150 326 106" fill="none" stroke="#b98433" stroke-width="7" stroke-linecap="round"/>
+          <path d="M52 134 Q180 172 308 134" fill="none" stroke="#b98433" stroke-width="7" stroke-linecap="round"/>
+          <ellipse cx="180" cy="80" rx="164" ry="30" fill="#8a5a16"/><ellipse cx="180" cy="74" rx="156" ry="26" fill="#a86e22"/>
+        </svg>
+        <div id="slots"></div>
+      </div>
+      <div id="basketArea">
+        <div id="basketLabel">Keranjang telur — ketuk untuk mengambil</div>
+        <div id="basket"></div>
+      </div>
+      <div id="phaseCard">
+        <div id="bondBar"><div class="bondPart a" id="bondA">5</div><div class="bondPart b" id="bondB">2</div></div>
+        <div id="bigNum">7</div>
+        <div id="msg" style="font-size:17px;font-weight:800;min-height:22px"></div>
+        <button class="bigAgain" id="telurAgain">🎉 Main Lagi</button>
+      </div>
+    </div>
+    <nav class="bottomBar"><button class="barBtn bAgain" id="telurRepeat">↺ Ulangi</button><button class="barBtn bMenu" data-menu>🏠 Menu</button></nav>
+  </section>
+
+  <!-- ================= BALON ================= -->
+  <section class="screen" id="scr-balon">
+    <div class="hdr"><div class="ttl">Letusin Balon<small id="balonTarget">Letuskan balon angka 1!</small><small class="progLine" id="prog-balon">Progres: 0/30</small></div>
+      <button class="talkBtn" data-say="balon">🔊</button></div>
+    <div class="stage" id="balonStage">
+      <svg viewBox="0 0 720 900" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">
+        <rect width="720" height="900" fill="#a8e6ff"/>
+        <circle cx="640" cy="66" r="40" fill="#ffe066" stroke="#e89b0c" stroke-width="6"/>
+        <ellipse cx="120" cy="110" rx="58" ry="26" fill="#fff" opacity=".9"/><ellipse cx="400" cy="76" rx="48" ry="22" fill="#fff" opacity=".9"/>
+        <path d="M0 680 Q220 610 440 670 T720 660 V900 H0Z" fill="#b9e7a0"/>
+        <path d="M0 790 Q260 720 520 780 T720 770 V900 H0Z" fill="#58b368"/>
+        <g fill="#58b368"><circle cx="64" cy="730" r="42"/><circle cx="660" cy="742" r="46"/></g>
+      </svg>
+      <div id="balonArea"></div>
+      <div class="praise" id="balonPraise"></div>
+    </div>
+    <nav class="bottomBar"><button class="barBtn bAgain" id="balonRepeat">↺ Ulangi</button><button class="barBtn bMenu" data-menu>🏠 Menu</button></nav>
+  </section>
+
+  <!-- ================= ESKRIM ================= -->
+  <section class="screen" id="scr-eskrim">
+    <div class="hdr"><div class="ttl">Mobil Es Krim<small id="eskrimTarget">Pesanan datang…</small><small class="progLine" id="prog-eskrim">Progres: 0/30</small></div>
+      <button class="talkBtn" data-say="eskrim">🔊</button></div>
+    <div class="stage" id="eskrimStage" style="display:flex;flex-direction:column;justify-content:center">
+      <svg viewBox="0 0 720 900" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">
+        <rect width="720" height="900" fill="#a8e6ff"/>
+        <path d="M0 640 Q240 570 480 630 T720 620 V900 H0Z" fill="#b9e7a0"/>
+        <path d="M0 780 Q260 710 520 770 T720 760 V900 H0Z" fill="#58b368"/>
+      </svg>
+      <div id="truckWrap">
+        <svg viewBox="0 0 720 500" style="width:100%;display:block;filter:drop-shadow(0 10px 10px rgba(0,0,0,.18))">
+          <rect x="118" y="120" width="360" height="230" rx="28" fill="#fff5f5" stroke="#563b3b" stroke-width="9"/>
+          <path d="M100 132 L496 132 L482 196 L114 196Z" fill="#ff8787" stroke="#563b3b" stroke-width="8" stroke-linejoin="round"/>
+          <path d="M150 196 L176 240 L202 196 M228 196 L254 240 L280 196 M306 196 L332 240 L358 196 M384 196 L410 240 L436 196" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>
+          <rect x="150" y="212" width="170" height="128" rx="16" fill="#ffe3e3" stroke="#563b3b" stroke-width="8"/>
+          <g>
+            <circle cx="185" cy="246" r="17" fill="#d69f6b" stroke="#563b3b" stroke-width="7"/>
+            <circle cx="285" cy="246" r="17" fill="#d69f6b" stroke="#563b3b" stroke-width="7"/>
+            <ellipse cx="235" cy="286" rx="52" ry="44" fill="#d69f6b" stroke="#563b3b" stroke-width="7"/>
+            <ellipse cx="235" cy="300" rx="26" ry="19" fill="#fae7cb" stroke="#563b3b" stroke-width="6"/>
+            <g><ellipse cx="216" cy="278" rx="7" ry="10" fill="#35211c"/><ellipse cx="254" cy="278" rx="7" ry="10" fill="#35211c"/>
+            <circle cx="219" cy="274" r="2.6" fill="#fff"/><circle cx="257" cy="274" r="2.6" fill="#fff"/>
+            <ellipse cx="200" cy="294" rx="10" ry="6" fill="#ffa8b8"/><ellipse cx="270" cy="294" rx="10" ry="6" fill="#ffa8b8"/>
+            <ellipse cx="235" cy="292" rx="8" ry="6" fill="#563b3b"/>
+            <path d="M222 306 q13 9 26 0" fill="none" stroke="#563b3b" stroke-width="5" stroke-linecap="round"/></g>
+            <path d="M196 244 q39 -26 78 0 l-8 20 q-31 -14 -62 0Z" fill="#fff" stroke="#563b3b" stroke-width="6" stroke-linejoin="round"/>
+            <rect x="192" y="238" width="86" height="14" rx="7" fill="#ff8fab" stroke="#563b3b" stroke-width="5"/>
+          </g>
+          <rect x="138" y="330" width="196" height="26" rx="12" fill="#f3cf8a" stroke="#563b3b" stroke-width="7"/>
+          <path d="M452 150 h142 q26 0 30 30 l10 96 q2 26 -24 26 H452Z" fill="#ff8fab" stroke="#563b3b" stroke-width="9" stroke-linejoin="round"/>
+          <path d="M476 176 h108 l6 72 h-120Z" fill="#cfe8ff" stroke="#563b3b" stroke-width="7" stroke-linejoin="round"/>
+          <circle cx="512" cy="214" r="8" fill="#35211c"/><circle cx="552" cy="214" r="8" fill="#35211c"/>
+          <circle cx="515" cy="211" r="2.8" fill="#fff"/><circle cx="555" cy="211" r="2.8" fill="#fff"/>
+          <path d="M518 236 q14 10 28 0" fill="none" stroke="#563b3b" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="500" cy="230" rx="10" ry="6" fill="#ffa8b8"/><ellipse cx="572" cy="230" rx="10" ry="6" fill="#ffa8b8"/>
+          <circle cx="622" cy="262" r="13" fill="#ffe066" stroke="#563b3b" stroke-width="6"/>
+          <rect x="596" y="318" width="52" height="20" rx="9" fill="#868e96" stroke="#563b3b" stroke-width="6"/>
+          <rect x="118" y="338" width="516" height="30" rx="14" fill="#ffa8c5" stroke="#563b3b" stroke-width="8"/>
+          <circle cx="205" cy="382" r="34" fill="#343a40" stroke="#563b3b" stroke-width="7"/><circle cx="205" cy="382" r="13" fill="#e9ecef"/>
+          <circle cx="545" cy="382" r="34" fill="#343a40" stroke="#563b3b" stroke-width="7"/><circle cx="545" cy="382" r="13" fill="#e9ecef"/>
+          <path d="M368 236 q26 -42 44 -6 q-6 26 -28 30 q-18 -2 -16 -24Z" fill="#ff8787" stroke="#563b3b" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M374 268 L412 268 L393 300Z" fill="#e8a558" stroke="#563b3b" stroke-width="6" stroke-linejoin="round"/>
+          <circle cx="394" cy="214" r="9" fill="#fa5252" stroke="#563b3b" stroke-width="5"/>
+          <rect x="486" y="104" width="120" height="46" rx="16" fill="#fff" stroke="#563b3b" stroke-width="7"/>
+          <path d="M516 112 q14 -18 26 0 q14 -16 24 2 q-4 16 -24 14 q-22 0 -26 -16Z" fill="#ff8fab" stroke="#563b3b" stroke-width="5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div id="coneZone"><div id="coneStack"><div id="cone"></div></div></div>
+      <div id="tray"></div>
+      <div class="praise" id="eskrimPraise" style="position:relative;left:auto;transform:none;margin:0 auto 8px;bottom:auto"></div>
+    </div>
+    <nav class="bottomBar"><button class="barBtn bAgain" id="eskrimRepeat">↺ Ulangi</button><button class="barBtn bMenu" data-menu>🏠 Menu</button></nav>
+  </section>
+
+  <!-- ================= KERETA ================= -->
+  <section class="screen" id="scr-kereta">
+    <div class="hdr"><div class="ttl">Susun Kereta<small id="keretaTarget">Pasang urutan…</small><small class="progLine" id="prog-kereta">Progres: 0/30</small></div>
+      <button class="talkBtn" data-say="kereta">🔊</button></div>
+    <div class="stage" id="keretaStage">
+      <svg viewBox="0 0 720 900" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">
+        <rect width="720" height="900" fill="#a8e6ff"/>
+        <path d="M0 560 Q220 490 460 550 T720 540 V900 H0Z" fill="#b9e7a0"/>
+        <path d="M0 700 Q260 630 520 690 T720 680 V900 H0Z" fill="#58b368"/>
+        <g fill="#ffffff" opacity=".95"><ellipse cx="210" cy="180" rx="56" ry="26"/><ellipse cx="248" cy="164" rx="42" ry="30"/><ellipse cx="480" cy="120" rx="50" ry="24"/><ellipse cx="514" cy="106" rx="36" ry="26"/></g>
+        <g transform="translate(112,-96)"><rect x="26" y="470" width="118" height="104" rx="10" fill="#fff3d6" stroke="#563b3b" stroke-width="6"/>
+        <path d="M14 474 L85 420 L156 474Z" fill="#ff6b6b" stroke="#563b3b" stroke-width="6" stroke-linejoin="round"/>
+        <rect x="44" y="492" width="34" height="34" fill="#cfe8ff" stroke="#563b3b" stroke-width="5"/>
+        <rect x="94" y="492" width="34" height="34" fill="#cfe8ff" stroke="#563b3b" stroke-width="5"/>
+        <rect x="66" y="538" width="38" height="36" fill="#8a5a2b" stroke="#563b3b" stroke-width="5"/>
+        <rect x="32" y="438" width="106" height="28" rx="8" fill="#fff" stroke="#563b3b" stroke-width="5"/>
+        <text x="85" y="459" text-anchor="middle" font-size="19" font-weight="900" fill="#4a3421" font-family="inherit">STASIUN</text></g>
+        <g><circle cx="560" cy="500" r="42" fill="#58b368" stroke="#2f6b34" stroke-width="6"/><rect x="552" y="532" width="16" height="44" fill="#8a5a2b"/>
+        <circle cx="546" cy="492" r="7" fill="#ff6b6b"/><circle cx="576" cy="508" r="7" fill="#ff6b6b"/><circle cx="560" cy="526" r="7" fill="#ff6b6b"/></g>
+      </svg>
+      <div id="trainTrack">
+        <div id="rail"></div>
+        <div id="attachedCars"></div>
+        <svg id="loco" viewBox="0 0 360 260" aria-hidden="true">
+          <ellipse cx="180" cy="244" rx="150" ry="14" fill="rgba(60,40,10,.15)"/>
+          <rect x="38" y="110" width="105" height="92" rx="14" fill="#fa5252" stroke="#563b3b" stroke-width="8"/>
+          <rect x="56" y="128" width="52" height="44" rx="10" fill="#cfe8ff" stroke="#563b3b" stroke-width="7"/>
+          <rect x="24" y="92" width="138" height="24" rx="12" fill="#fff3d6" stroke="#563b3b" stroke-width="7"/>
+          <path d="M143 202 L300 202 L330 150 L143 150Z" fill="#4dabf7" stroke="#563b3b" stroke-width="8" stroke-linejoin="round"/>
+          <rect x="176" y="162" width="16" height="40" fill="#ffd43b" stroke="#563b3b" stroke-width="5"/>
+          <rect x="236" y="162" width="16" height="40" fill="#ffd43b" stroke="#563b3b" stroke-width="5"/>
+          <rect x="282" y="96" width="34" height="58" rx="8" fill="#343a40" stroke="#563b3b" stroke-width="6"/>
+          <ellipse cx="299" cy="86" rx="24" ry="15" fill="#e9ecef" stroke="#563b3b" stroke-width="6"/>
+          <ellipse cx="316" cy="62" rx="20" ry="13" fill="#f1f3f5" stroke="#563b3b" stroke-width="6"/>
+          <ellipse cx="306" cy="176" rx="30" ry="30" fill="#ffe066" stroke="#563b3b" stroke-width="7"/>
+          <circle cx="296" cy="170" r="4.5" fill="#35211c"/><circle cx="316" cy="170" r="4.5" fill="#35211c"/>
+          <path d="M296 184 q10 8 20 0" fill="none" stroke="#563b3b" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="330" cy="150" r="10" fill="#ffe066" stroke="#563b3b" stroke-width="5"/>
+          <path d="M300 202 L348 202 L340 228 L292 228Z" fill="#ff6b6b" stroke="#563b3b" stroke-width="6" stroke-linejoin="round"/>
+          <circle cx="92" cy="222" r="26" fill="#343a40" stroke="#563b3b" stroke-width="6"/><circle cx="92" cy="222" r="9" fill="#e9ecef"/>
+          <circle cx="196" cy="222" r="26" fill="#343a40" stroke="#563b3b" stroke-width="6"/><circle cx="196" cy="222" r="9" fill="#e9ecef"/>
+          <circle cx="282" cy="222" r="20" fill="#343a40" stroke="#563b3b" stroke-width="6"/><circle cx="282" cy="222" r="7" fill="#e9ecef"/>
+        </svg>
+      </div>
+      <div id="keretaMsg" style="text-align:center;font-weight:900;font-size:17px;color:#23483a;background:rgba(255,255,255,.9);border-radius:16px;margin:4px 14px;padding:6px 10px">Ketuk gerbong yang benar, ya!</div>
+      <div id="carChoices"></div>
+      <div class="praise" id="keretaPraise"></div>
+    </div>
+    <nav class="bottomBar"><button class="barBtn bAgain" id="keretaRepeat">↺ Ulangi</button><button class="barBtn bMenu" data-menu>🏠 Menu</button></nav>
+  </section>
+
+  <!-- ================= PANCING ================= -->
+  <section class="screen" id="scr-pancing">
+    <div class="hdr"><div class="ttl">Pancing Ikan<small id="pancingTarget">Tangkap: …</small><small class="progLine" id="prog-pancing">Progres: 0/30</small></div>
+      <button class="talkBtn" data-say="pancing">🔊</button></div>
+    <div class="stage" id="pancingStage">
+      <svg viewBox="0 0 720 900" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">
+        <rect width="720" height="360" fill="#a8e6ff"/>
+        <rect y="300" width="720" height="600" fill="#4dabf7"/>
+        <rect y="560" width="720" height="340" fill="#339af0"/>
+        <rect y="250" width="720" height="56" fill="#b07a3f"/>
+        <g fill="#8a5a2b"><rect x="70" y="286" width="18" height="90" rx="6"/><rect x="632" y="286" width="18" height="90" rx="6"/></g>
+        <g transform="translate(68,0)"><ellipse cx="150" cy="264" rx="66" ry="52" fill="#d69f6b" stroke="#563b3b" stroke-width="7"/>
+        <circle cx="112" cy="230" r="14" fill="#d69f6b" stroke="#563b3b" stroke-width="6"/><circle cx="188" cy="230" r="14" fill="#d69f6b" stroke="#563b3b" stroke-width="6"/>
+        <ellipse cx="150" cy="252" rx="34" ry="28" fill="#d69f6b" stroke="#563b3b" stroke-width="6"/>
+        <ellipse cx="150" cy="262" rx="17" ry="12" fill="#fae7cb" stroke="#563b3b" stroke-width="5"/>
+        <circle cx="138" cy="248" r="5" fill="#35211c"/><circle cx="162" cy="248" r="5" fill="#35211c"/>
+        <path d="M140 268 q10 7 20 0" fill="none" stroke="#563b3b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M196 252 L360 196" stroke="#8a5a2b" stroke-width="7" stroke-linecap="round"/>
+        <path d="M360 196 L360 300" stroke="#fff" stroke-width="3"/>
+        <circle cx="360" cy="308" r="11" fill="#ff6b6b" stroke="#563b3b" stroke-width="5"/></g>
+        <g stroke="#2f9e44" stroke-width="7" stroke-linecap="round" fill="none">
+          <path d="M80 900 q6 -70 -8 -120"/><path d="M150 900 q-6 -84 10 -130"/><path d="M610 900 q6 -74 -10 -124"/><path d="M680 900 q-4 -80 12 -122"/>
+        </g>
+      </svg>
+      <div id="pond"></div>
+      <div class="praise" id="pancingPraise"></div>
+    </div>
+    <nav class="bottomBar"><button class="barBtn bAgain" id="pancingRepeat">↺ Ulangi</button><button class="barBtn bMenu" data-menu>🏠 Menu</button></nav>
+  </section>
+
+  <!-- ================= LABIRIN ================= -->
+  <section class="screen" id="scr-labirin">
+    <div class="hdr"><div class="ttl">Labirin Angka<small id="labirinTarget">Cari angka 1</small><small class="progLine" id="prog-labirin">Progres: 0/30</small></div>
+      <button class="talkBtn" data-say="labirin">🔊</button></div>
+    <div class="stage" id="labirinStage" style="display:flex;align-items:center;justify-content:center">
+      <svg viewBox="0 0 720 900" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">
+        <rect width="720" height="900" fill="#a8e6ff"/>
+        <path d="M0 720 Q240 650 480 710 T720 700 V900 H0Z" fill="#58b368"/>
+      </svg>
+      <div id="mazeWrap">
+        <svg id="mazeSvg" viewBox="0 0 600 720"></svg>
+        <div id="bearToken">
+          <svg viewBox="0 0 200 200">
+            <circle cx="52" cy="52" r="26" fill="#d69f6b" stroke="#563b3b" stroke-width="8"/>
+            <circle cx="148" cy="52" r="26" fill="#d69f6b" stroke="#563b3b" stroke-width="8"/>
+            <circle cx="52" cy="52" r="12" fill="#fae7cb"/><circle cx="148" cy="52" r="12" fill="#fae7cb"/>
+            <circle cx="100" cy="108" r="66" fill="#d69f6b" stroke="#563b3b" stroke-width="8"/>
+            <ellipse cx="100" cy="126" rx="34" ry="26" fill="#fae7cb" stroke="#563b3b" stroke-width="6"/>
+            <circle cx="78" cy="100" r="7" fill="#35211c"/><circle cx="122" cy="100" r="7" fill="#35211c"/>
+            <circle cx="81" cy="97" r="2.6" fill="#fff"/><circle cx="125" cy="97" r="2.6" fill="#fff"/>
+            <ellipse cx="100" cy="118" rx="9" ry="7" fill="#563b3b"/>
+            <path d="M88 136 q12 9 24 0" fill="none" stroke="#563b3b" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="62" cy="124" rx="12" ry="8" fill="#ffa8b8"/><ellipse cx="138" cy="124" rx="12" ry="8" fill="#ffa8b8"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+    <nav class="bottomBar"><button class="barBtn bAgain" id="labirinRepeat">↺ Acak Baru</button><button class="barBtn bMenu" data-menu>🏠 Menu</button></nav>
+  </section>
+
+  <!-- ================= PUZZLE ================= -->
+  <section class="screen" id="scr-puzzle">
+    <div class="hdr"><div class="ttl">Puzzle Hewan<small id="puzzleTarget">Susun gambarnya!</small><small class="progLine" id="prog-puzzle">Progres: 0/30</small></div>
+      <button class="talkBtn" data-say="puzzle">🔊</button></div>
+    <div class="stage" id="puzzleStage" style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <svg viewBox="0 0 720 900" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%">
+        <rect width="720" height="900" fill="#a8e6ff"/>
+        <path d="M0 700 Q240 630 480 690 T720 680 V900 H0Z" fill="#58b368"/>
+      </svg>
+      <div id="puzzBoard"></div>
+      <div id="puzzTray"></div>
+      <div class="praise" id="puzzlePraise" style="position:relative;left:auto;transform:none;margin-top:8px;bottom:auto"></div>
+    </div>
+    <nav class="bottomBar"><button class="barBtn bAgain" id="puzzleRepeat">↺ Ulangi</button><button class="barBtn bMenu" data-menu>🏠 Menu</button></nav>
+  </section>
+
+  <!-- panel orang tua -->
+  <div id="parentWrap">
+    <div id="parentPanel">
+      <h2>Mode Orang Tua</h2>
+      <label>Rentang angka ronde Sarang Telur
+        <select id="rangeSel">
+          <option value="5">1 – 5 (pemula)</option>
+          <option value="10" selected>1 – 10 (lengkap)</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="voiceChk" checked> Suara arahan (Bahasa Indonesia)</label>
+      <div style="margin-top:10px"><strong>Progres 30× per permainan</strong><div id="masteryGrid"></div></div>
+      <div><strong>Progres Sarang Telur per angka</strong> (centang hijau = berhasil ≥3 kali):</div>
+      <div id="progGrid"></div>
+      <div style="font-size:14px;color:#8a6d4f">Tips: dampingi anak bermain 5–10 menit, tanya “telur mana yang membuat sarang penuh lima?” lalu minta menghitung terus dari lima.</div>
+      <button class="pBtn" id="closeParent">Tutup</button>
+      <button class="pBtn" id="resetProg">Atur ulang progres</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const WORDS=["satu","dua","tiga","empat","lima","enam","tujuh","delapan","sembilan","sepuluh"];
+const PRAISE=["Hebat! Kamu menghitung terus dengan tertib.","Bagus sekali! Kamu mengerjakannya satu per satu sampai tepat.","Pintar! Kamu melihatnya tanpa ragu.","Kerja bagus! Kamu menghitung dari lima, lalu lanjut!"];
+const $=id=>document.getElementById(id);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+let voiceOn=true, rangeMax=10;
+let progress={};
+try{progress=JSON.parse(localStorage.getItem("sarang-progress")||"{}");}catch(e){progress={};}
+const GOAL30=30;
+let mastery={};
+try{mastery=JSON.parse(localStorage.getItem("matematika-progres30")||"{}");}catch(e){mastery={};}
+function saveMastery(){try{localStorage.setItem("matematika-progres30",JSON.stringify(mastery));}catch(e){}}
+function updatePills(){
+  ["telur","balon","eskrim","kereta","pancing","labirin","puzzle"].forEach(m=>{
+    const el=document.getElementById("prog-"+m);
+    if(el)el.textContent="Progres: "+Math.min(mastery[m]||0,GOAL30)+"/"+GOAL30+((mastery[m]||0)>=GOAL30?" 🏆":"");
+  });
+  const mg=document.getElementById("masteryGrid");
+  if(mg){
+    mg.innerHTML=["telur","balon","eskrim","kereta","pancing","labirin","puzzle"].map(m=>{
+      const nama={telur:"Sarang Telur",balon:"Letusin Balon",eskrim:"Mobil Es Krim",kereta:"Susun Kereta",pancing:"Pancing Ikan",labirin:"Labirin Angka",puzzle:"Puzzle Hewan"}[m];
+      const v=Math.min(mastery[m]||0,GOAL30);
+      return `<div style="margin:4px 0"><strong>${nama}</strong> — ${v}/${GOAL30} ${v>=GOAL30?"🏆 Tuntas":""}
+        <div style="background:#f3ead8;border-radius:10px;height:14px;overflow:hidden"><div style="background:#58b368;height:100%;width:${v/GOAL30*100}%"></div></div></div>`;
+    }).join("");
+  }
+}
+function addSuccess(mod,amt){
+  const before=mastery[mod]||0;
+  mastery[mod]=before+(amt||1);saveMastery();updatePills();
+  if(before<GOAL30&&mastery[mod]>=GOAL30){
+    confetti();goodS();
+    speak("Luar biasa! Kamu berhasil 30 kali di permainan ini. Tuntas!");
+  }
+  return mastery[mod];
+}
+function saveProgress(){try{localStorage.setItem("sarang-progress",JSON.stringify(progress));}catch(e){}}
+let actx=null;
+function audio(){if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(actx&&actx.state==="suspended")actx.resume();return actx;}
+function tone(f0,f1,dur,delay){const ac=audio();if(!ac)return;const t=ac.currentTime+(delay||0);const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(f1,1),t+dur);g.gain.setValueAtTime(0.2,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02);}
+const popS=n=>tone(500+n*55,950+n*55,.16,0);
+const goodS=()=>{tone(523,523,.16,0);tone(659,659,.16,.13);tone(784,784,.3,.26);};
+const softS=()=>tone(340,280,.16,0);
+function speak(text){
+  if(!voiceOn||!("speechSynthesis" in window))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="id-ID";u.rate=.95;u.pitch=1.12;speechSynthesis.speak(u);}catch(e){}
+}
+function confetti(){
+  const cols=["#ffb84d","#58b368","#f27d72","#7aa5f8","#ffe08a"];
+  for(let i=0;i<26;i++){const c=document.createElement("div");c.className="confetti";c.style.left=(Math.random()*100)+"vw";c.style.background=cols[i%cols.length];c.style.animationDelay=(Math.random()*.35)+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),2400);}
+}
+function praiseShow(el,text){el.textContent=text;el.style.display="block";speak(text);}
+function rndTarget(max,last){let n;do{n=1+Math.floor(Math.random()*max);}while(n===last&&max>1);return n;}
+
+/* navigasi */
+let current=null, balonTimer=null, labTimer=null;
+function show(id){
+  $$(".screen").forEach(s=>s.classList.remove("on"));
+  $("scr-"+id).classList.add("on");
+  current=id;
+  stopBalon(); stopLab();
+  if(id==="telur"&&!telurStarted){telurStarted=true;startTelur();}
+  if(id==="balon")startBalon();
+  if(id==="eskrim"&&!eskrimStarted){eskrimStarted=true;startEskrim();}
+  if(id==="kereta"&&!keretaStarted){keretaStarted=true;startKereta();}
+  if(id==="pancing"&&!pancingStarted){pancingStarted=true;startPancing();}
+  if(id==="labirin"&&!labStarted){labStarted=true;startLabirin();}
+  if(id==="puzzle"&&!puzzleStarted){puzzleStarted=true;startPuzzle();}
+}
+$$("[data-go]").forEach(b=>b.addEventListener("click",()=>{audio();show(b.dataset.go);}));
+$$("[data-menu]").forEach(b=>b.addEventListener("click",()=>{
+  stopBalon();stopLab();
+  $$(".screen").forEach(s=>s.classList.remove("on"));
+  $("menuScreen").classList.add("on"); current=null;
+}));
+
+/* ================= TELUR ================= */
+let telurStarted=false, target=7, placed=0, phase="concrete", lastT=0;
+const slots=[];
+(function buildSlots(){
+  const wrap=document.createElement("div");wrap.style.cssText="position:absolute;inset:0";
+  $("nestWrap").appendChild(wrap);
+  for(let r=0;r<2;r++)for(let c=0;c<5;c++){
+    const s=document.createElement("div");s.className="eggSlot";
+    s.style.left=(6+c*18.5)+"%";s.style.top=(r===0?10:44)+"%";
+    wrap.appendChild(s);slots.push(s);
+  }
+})();
+function henPeck(){const h=$("hen");h.classList.remove("pecking");void h.offsetWidth;h.classList.add("pecking");}
+function renderBasket(){
+  const b=$("basket");b.innerHTML="";
+  for(let i=placed;i<10;i++){
+    const e=document.createElement("button");e.className="basketEgg";e.setAttribute("aria-label","Ambil telur");
+    e.addEventListener("click",placeEgg);b.appendChild(e);
+  }
+}
+function renderNest(){
+  slots.forEach((slot,i)=>{
+    slot.innerHTML="";
+    if(i<placed){
+      const e=document.createElement("button");
+      e.className="egg"+(phase!=="concrete"?" dot":"");
+      e.setAttribute("aria-label","Keluarkan telur");
+      if(phase==="concrete")e.addEventListener("click",unplaceEgg);
+      slot.appendChild(e);
+    }
+  });
+}
+function placeEgg(){
+  if(phase!=="concrete"||placed>=10)return;audio();
+  if(placed>=target){
+    $("telurTarget").textContent="Sarangnya sudah ada "+target+". Coba yang lain ya!";
+    speak("Sarangnya sudah ada "+WORDS[target-1]+". Coba yang lain ya.");softS();henPeck();return;
+  }
+  placed++;popS(placed);henPeck();renderNest();renderBasket();speak(WORDS[placed-1]+"!");
+  if(placed===target)setTimeout(finishTelur,700);
+}
+function unplaceEgg(){if(phase!=="concrete"||placed===0)return;placed--;tone(720,420,.14,0);renderNest();renderBasket();}
+function finishTelur(){
+  addSuccess("telur",target);
+  phase="pictorial";goodS();confetti();
+  const pr=PRAISE[Math.floor(Math.random()*PRAISE.length)];
+  $("phaseCard").style.display="block";
+  $("msg").textContent=pr;
+  speak(pr+" Lihat, ada "+WORDS[target-1]+" telur!");renderNest();henPeck();
+  setTimeout(showBond,1500);
+}
+function showBond(){
+  phase="bond";
+  if(target>5){
+    $("bondA").textContent="5";$("bondB").textContent=String(target-5);
+    $("bondBar").style.display="flex";
+    speak(WORDS[target-1]+" sama dengan lima dan "+WORDS[target-6]+".");
+  }
+  setTimeout(showNum, target>5?2300:1200);
+}
+function showNum(){
+  phase="abstract";
+  const bn=$("bigNum");bn.textContent=String(target);bn.style.display="block";
+  $("bondBar").style.display="none";goodS();henPeck();
+  speak("Hebat! Kamu membuat "+WORDS[target-1]+" telur.");
+  progress[target]=(progress[target]||0)+1;saveProgress();renderProgress();
+  $("telurAgain").style.display="block";
+}
+function startTelur(){
+  if((mastery.telur||0)>=15&&rangeMax>=10&&Math.random()<0.7){let n;do{n=6+Math.floor(Math.random()*5);}while(n===lastT);target=n;}
+  else target=rndTarget(rangeMax,lastT);
+  lastT=target;placed=0;phase="concrete";
+  $("phaseCard").style.display="none";$("bondBar").style.display="none";$("bigNum").style.display="none";
+  $("telurAgain").style.display="none";$("msg").textContent="";
+  $("telurTarget").textContent="Masukkan "+target+" telur ke sarang!";
+  renderNest();renderBasket();
+  speak("Masukkan "+WORDS[target-1]+" telur ke sarang!");
+}
+$("telurAgain").addEventListener("click",startTelur);
+$("telurRepeat").addEventListener("click",startTelur);
+
+/* ================= BALON ================= */
+const BALON_STAGES=[
+  {tetap:1,perlu:4},{tetap:2,perlu:4},{tetap:3,perlu:4},{tetap:4,perlu:5},{tetap:5,perlu:5},
+  {tetap:6,perlu:5},{tetap:7,perlu:6},{tetap:8,perlu:6},{tetap:9,perlu:6},{tetap:10,perlu:6},
+  {maks:3,perlu:6},{maks:5,perlu:7},{maks:7,perlu:7},{maks:10,perlu:8},{maks:10,perlu:10}
+];
+const BALON_COLORS=["#ff6b6b","#4dabf7","#51cf66","#ffd43b","#b197fc","#38d9a9","#ffa94d","#f783ac"];
+let balonStage=0,balonTarget=1,balonPopped=0,balonList=[];
+function balonSVG(color){
+  return `<svg viewBox="0 0 120 160"><path d="M60 128 C30 128 12 96 14 64 C16 30 36 12 60 12 C84 12 104 30 106 64 C108 96 90 128 60 128Z" fill="${color}" stroke="rgba(60,20,20,.35)" stroke-width="4"/><path d="M52 124 L68 124 L60 140Z" fill="${color}" stroke="rgba(60,20,20,.35)" stroke-width="3" stroke-linejoin="round"/><path d="M60 140 q-8 12 2 22" fill="none" stroke="#7a4b16" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="40" cy="44" rx="10" ry="20" fill="#fff" opacity=".65" transform="rotate(-18 40 44)"/></svg>`;
+}
+function balonPengecoh(def){
+  if(def.tetap){let pool=[];for(let a=1;a<=9;a++)if(a!==def.tetap)pool.push(a);return pool[Math.floor(Math.random()*pool.length)];}
+  let pool=[];for(let a=def.maks+1;a<=10;a++)pool.push(a);
+  if(!pool.length)for(let a=1;a<=10;a++)if(a!==balonTarget)pool.push(a);
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function balonBaru(ySpawn,forceTarget){
+  const def=BALON_STAGES[balonStage];
+  let angka;
+  if(forceTarget)angka=balonTarget;
+  else if(def.tetap){angka=balonTarget;}
+  else{angka=Math.random()<0.45?balonTarget:balonPengecoh(def);}
+  if(def.tetap&&!forceTarget&&Math.random()>=0.45)angka=balonPengecoh(def);
+  if(def.tetap&&balonList.length<2)angka=balonTarget;
+  const el=document.createElement("div");el.className="balon";
+  const color=BALON_COLORS[Math.floor(Math.random()*BALON_COLORS.length)];
+  el.innerHTML=balonSVG(color)+`<div class="num">${angka}</div>`;
+  const b={el,angka,x:20+Math.random()*60,y:ySpawn,speed:36+Math.random()*22+balonStage*2,fase:Math.random()*6.28};
+  el.addEventListener("pointerdown",ev=>{ev.preventDefault();letusBalon(b);});
+  $("balonArea").appendChild(el);
+  balonList.push(b);
+}
+function letusBalon(b){
+  if(b.angka===balonTarget){
+    tone(900,200,.14,0);goodS();
+    b.el.style.transition="transform .18s,opacity .18s";b.el.style.transform="scale(1.55)";b.el.style.opacity="0";
+    setTimeout(()=>b.el.remove(),200);
+    balonList=balonList.filter(x=>x!==b);
+    balonPopped++;popS(balonPopped);addSuccess("balon",1);
+    const def=BALON_STAGES[balonStage];
+    if(balonPopped>=def.perlu){balonStageNaik();}
+    else{
+      if(!def.tetap){let nt;do{nt=1+Math.floor(Math.random()*def.maks);}while(nt===balonTarget);balonTarget=nt;}
+      updateBalonHud();balonBaru(-140,false);
+      // Jaminan: selalu ada balon target di layar (cegah ronde macet)
+      if(!balonList.some(x=>x.angka===balonTarget))balonBaru(-60,true);
+    }
+  }else{
+    softS();b.el.classList.remove("wiggle");void b.el.offsetWidth;b.el.classList.add("wiggle");
+    speak("Itu "+WORDS[b.angka-1]+". Cari "+WORDS[balonTarget-1]+", ya!");
+  }
+}
+function updateBalonHud(){
+  const def=BALON_STAGES[balonStage];
+  $("balonTarget").textContent=def.tetap?("Letuskan balon angka "+def.tetap+"!"):("Letuskan balon angka 1 sampai "+def.maks+"! Target: "+balonTarget);
+  speak("Letuskan balon angka "+WORDS[balonTarget-1]+"!");
+}
+function balonStageNaik(){
+  goodS();confetti();
+  praiseShow($("balonPraise"),PRAISE[Math.floor(Math.random()*PRAISE.length)]);
+  balonList.forEach(b=>b.el.remove());balonList=[];
+  balonStage++;
+  if(balonStage>=BALON_STAGES.length){balonStage=BALON_STAGES.length-1;}
+  setTimeout(()=>{if(current==="balon")startBalonStage();},900);
+}
+function startBalonStage(){
+  const def=BALON_STAGES[balonStage];
+  balonPopped=0;
+  balonTarget=def.tetap?def.tetap:1+Math.floor(Math.random()*def.maks);
+  updateBalonHud();
+  const lanes=[10,28,46,64,82].sort(()=>Math.random()-.5);
+  for(let i=0;i<5;i++){balonBaru(240+i*150,i<3);const nb=balonList[balonList.length-1];nb.x=lanes[i]+(Math.random()*6-3);nb.asal_x=nb.x;} // minimal 3 balon target di awal: ronde selalu bisa selesai
+  balonLoop();
+}
+function startBalon(){
+  balonStage=0;
+  try{const tp=parseInt(new URLSearchParams(location.search).get("tahap")||"0",10);if(tp>=1)balonStage=Math.min(tp-1,BALON_STAGES.length-1);}catch(e){}
+  $("balonPraise").style.display="none";
+  balonList.forEach(b=>b.el.remove());balonList=[];
+  startBalonStage();
+}
+let balonRAF=null,balonLast=0;
+function balonLoop(ts){
+  if(current!=="balon")return;
+  const now=ts||performance.now();const dt=Math.min(.05,(now-balonLast)/1000||0);balonLast=now;
+  const stageH=$("balonStage").clientHeight||700;
+  balonList.slice().forEach(b=>{
+    b.y+=b.speed*dt; // bottom bertambah = balon naik ke atas
+    const x=b.x/100*($("balonStage").clientWidth||360)+Math.sin(now/700+b.fase)*14;
+    b.el.style.left=x+"px";
+    b.el.style.bottom=b.y+"px";
+    if(b.y>stageH+60){b.el.remove();balonList=balonList.filter(x=>x!==b);balonBaru(-150,false);}
+  });
+  // Jaminan anti-macet: bila balon target habis terbang keluar, langsung spawn pengganti
+  if(balonList.length&&!balonList.some(x=>x.angka===balonTarget))balonBaru(-80,true);
+  balonRAF=requestAnimationFrame(balonLoop);
+}
+function stopBalon(){if(balonRAF)cancelAnimationFrame(balonRAF);balonRAF=null;}
+$("balonRepeat").addEventListener("click",startBalon);
+
+/* ================= ESKRIM ================= */
+let eskrimStarted=false,eskrimOrder=[],eskrimFilled=[];
+const RASA=[
+  {n:"Stroberi",c:"#ff8787",face:"😊"},
+  {n:"Pisang",c:"#ffd43b",face:"😋"},
+  {n:"Blueberry",c:"#74c0fc",face:"😊"},
+  {n:"Melon",c:"#69db7c",face:"😋"}
+];
+function renderTray(){
+  const t=$("tray");t.innerHTML="";
+  RASA.forEach((r,i)=>{
+    const b=document.createElement("button");b.className="trayBtn";b.style.borderColor=r.c;
+    b.innerHTML=`<span class="sc" style="background:${r.c}">${r.face}</span><span class="rn">${r.n}</span>`;
+    b.setAttribute("aria-label","Rasa "+r.n);
+    b.addEventListener("click",()=>pilihRasa(i,b));
+    t.appendChild(b);
+  });
+}
+function renderCone(){
+  const z=$("coneStack");
+  z.querySelectorAll(".scoop").forEach(e=>e.remove());
+  eskrimFilled.forEach((fi,idx)=>{
+    const s=document.createElement("div");s.className="scoop";
+    s.style.background=RASA[fi].c;s.style.bottom=(78+idx*46)+"px";s.textContent=RASA[fi].face;
+    z.appendChild(s);
+  });
+}
+function pilihRasa(i,btn){
+  audio();
+  const need=eskrimOrder[eskrimFilled.length];
+  if(i!==need){
+    softS();btn.classList.remove("wiggle");void btn.offsetWidth;btn.classList.add("wiggle");
+    speak("Itu rasa "+RASA[i].n+". Pesanannya "+RASA[need].n+", ya!");
+    return;
+  }
+  popS(eskrimFilled.length+1);
+  eskrimFilled.push(i);renderCone();addSuccess("eskrim",1);
+  if(eskrimFilled.length>=eskrimOrder.length){
+    goodS();confetti();
+    praiseShow($("eskrimPraise"),"Pesanan selesai! Penjual beruang tersenyum untukmu.");
+    speak("Hebat! Pesanan selesai. Es krimnya untukmu!");
+    setTimeout(()=>{if(current==="eskrim")startEskrim();},2200);
+  }else{
+    speak(RASA[i].n+"! Berikutnya "+RASA[eskrimOrder[eskrimFilled.length]].n+".");
+  }
+}
+function startEskrim(){
+  eskrimOrder=[];eskrimFilled=[0].slice(1);
+  for(let i=0;i<3;i++)eskrimOrder.push(Math.floor(Math.random()*4));
+  renderCone();renderTray();
+  $("eskrimPraise").style.display="none";
+  $("eskrimTarget").textContent="Pesanan: "+eskrimOrder.map(i=>RASA[i].n).join(" · ");
+  speak("Penjual beruang meminta: "+eskrimOrder.map(i=>RASA[i].n).join(", ")+".");
+}
+$("eskrimRepeat").addEventListener("click",startEskrim);
+
+/* ================= KERETA ================= */
+let keretaStarted=false,keretaSeq=[],keretaDone=0,keretaMode="angka";
+function carSVG(color,face){
+  return `<svg viewBox="0 0 160 120" style="width:100%;display:block">
+    <rect x="14" y="30" width="132" height="58" rx="16" fill="${color}" stroke="#563b3b" stroke-width="6"/>
+    <rect x="28" y="44" width="30" height="26" rx="8" fill="#cfe8ff" stroke="#563b3b" stroke-width="5"/>
+    <rect x="102" y="44" width="30" height="26" rx="8" fill="#cfe8ff" stroke="#563b3b" stroke-width="5"/>
+    <circle cx="52" cy="94" r="15" fill="#343a40" stroke="#563b3b" stroke-width="5"/><circle cx="52" cy="94" r="5" fill="#e9ecef"/>
+    <circle cx="108" cy="94" r="15" fill="#343a40" stroke="#563b3b" stroke-width="5"/><circle cx="108" cy="94" r="5" fill="#e9ecef"/>
+    <circle cx="74" cy="58" r="3.5" fill="#35211c"/><circle cx="88" cy="58" r="3.5" fill="#35211c"/>
+    <path d="M74 68 q7 6 14 0" fill="none" stroke="#35211c" stroke-width="3.5" stroke-linecap="round"/>
+  </svg>`;
+}
+const CAR_COLORS=["#69db7c","#ffd43b","#ff8787","#74c0fc"];
+function renderAttachedCars(){
+  const c=$("attachedCars");c.innerHTML="";
+  keretaSeq.slice(0,keretaDone).forEach((s,idx)=>{
+    const d=document.createElement("div");d.className="car";
+    d.innerHTML=carSVG(CAR_COLORS[idx%4],s)+`<div class="sym">${s}</div>`;
+    c.appendChild(d);
+  });
+}
+function renderCarChoices(){
+  const rest=keretaSeq.slice(keretaDone);
+  const target=rest[0];
+  let decoys=[];
+  while(decoys.length<2){
+    const d=keretaMode==="angka"?String(1+Math.floor(Math.random()*9)):String.fromCharCode(65+Math.floor(Math.random()*26));
+    if(d!==target&&!decoys.includes(d))decoys.push(d);
+  }
+  if(rest.length>1&&!decoys.includes(rest[1]))decoys[0]=rest[1];
+  const opts=[target,...decoys].sort(()=>Math.random()-.5);
+  const box=$("carChoices");box.innerHTML="";
+  opts.forEach((s,idx)=>{
+    const b=document.createElement("button");b.className="choiceCar";b.style.borderColor=CAR_COLORS[(keretaDone+idx)%4];b.style.background="#fff";
+    b.innerHTML=carSVG(CAR_COLORS[(keretaDone+idx)%4],s)+`<div class="sym">${s}</div>`;
+    b.setAttribute("aria-label","Gerbong "+s);
+    b.addEventListener("click",()=>{
+      audio();
+      if(s===target){
+        popS(keretaDone+1);keretaDone++;renderAttachedCars();addSuccess("kereta",1);
+        $("keretaMsg").textContent="Klik! Gerbong "+s+" terpasang.";
+        speak(target+"! Klik, terpasang.");
+        if(keretaDone>=keretaSeq.length){
+          goodS();confetti();
+          praiseShow($("keretaPraise"),"Kereta lengkap! Berangkat!");
+          speak("Hebat! Kereta lengkap. Berangkat!");
+          const loc=$("loco");loc.style.transition="transform 2.2s ease-in";loc.style.transform="translateX(340px)";
+          setTimeout(()=>{if(current==="kereta")startKereta();},2800);
+        }else renderCarChoices();
+      }else{
+        softS();b.classList.remove("wiggle");void b.offsetWidth;b.classList.add("wiggle");
+        $("keretaMsg").textContent="Itu "+s+". Cari "+target+", ya!";
+        speak("Itu "+s+". Cari "+target+", ya!");
+      }
+    });
+    box.appendChild(b);
+  });
+}
+function startKereta(){
+  $("loco").style.transition="none";$("loco").style.transform="";
+  keretaPraiseHide();
+  const seq=[];
+  if(keretaMode==="angka"){for(let i=1;i<=4;i++)seq.push(String(i));}
+  else{for(let i=0;i<4;i++)seq.push(String.fromCharCode(65+i));}
+  keretaMode=keretaMode==="angka"?"huruf":"angka";
+  keretaSeq=seq;keretaDone=0;
+  $("keretaTarget").textContent="Pasang urutan: "+seq.join(" - ");
+  $("keretaMsg").textContent="Ketuk gerbong yang benar, ya!";
+  renderAttachedCars();renderCarChoices();
+  speak("Pasang gerbong berurutan: "+seq.join(", ")+".");
+}
+function keretaPraiseHide(){$("keretaPraise").style.display="none";}
+$("keretaRepeat").addEventListener("click",startKereta);
+
+/* ================= PANCING ================= */
+let pancingStarted=false,pancingTarget="",pancingCaught=0,pancingDone=false;
+const FISH_SYMS=["1","2","3","4","5","6","7","8","9","A","B","C"];
+function fishSVG(){
+  return `<svg viewBox="0 0 200 130">
+    <path d="M150 20 Q192 65 150 110 Q170 65 150 20Z" fill="#ffa94d" stroke="#563b3b" stroke-width="6" stroke-linejoin="round"/>
+    <ellipse cx="82" cy="65" rx="78" ry="48" fill="#5fe3d0" stroke="#563b3b" stroke-width="7"/>
+    <path d="M54 24 q14 40 0 82 M96 18 q16 46 0 94" stroke="#26b3a6" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <circle cx="34" cy="58" r="8" fill="#35211c"/><circle cx="37" cy="55" r="3" fill="#fff"/>
+    <path d="M24 78 q10 8 20 2" fill="none" stroke="#563b3b" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="34" cy="74" rx="10" ry="6" fill="#ffa8b8"/>
+    <path d="M66 92 q18 16 34 6 q-4 16 -20 14 q-16 -4 -14 -20Z" fill="#ffa94d" stroke="#563b3b" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M84 34 q16 -14 30 -4 q-6 14 -18 16 q-12 -2 -12 -12Z" fill="#ffa94d" stroke="#563b3b" stroke-width="5" stroke-linejoin="round"/>
+  </svg>`;
+}
+function startPancing(){
+  pancingCaught=0;pancingDone=false;
+  const pond=$("pond");pond.innerHTML="";
+  const syms=[...FISH_SYMS].sort(()=>Math.random()-.5).slice(0,6);
+  pancingTarget=syms[Math.floor(Math.random()*syms.length)];
+  const stageW=$("pancingStage").clientWidth||360, stageH=$("pancingStage").clientHeight||560;
+  syms.forEach((s,i)=>{
+    const col=i%2,row=Math.floor(i/2);
+    const b=document.createElement("button");b.className="fishBtn";
+    b.style.left=(col===0?3:53)+"%";
+    b.style.top=(35+row*21)+"%";
+    b.innerHTML=fishSVG()+`<span class="fsym">${s}</span>`;
+    b.setAttribute("aria-label","Ikan simbol "+s);
+    b.dataset.sym=s;
+    b.addEventListener("click",()=>pilihIkan(s,b));
+    pond.appendChild(b);
+  });
+  $("pancingPraise").style.display="none";
+  $("pancingTarget").textContent="Tangkap: "+pancingTarget+" · Tertangkap: 0/30";
+  speak("Tangkap ikan bergambar "+pancingTarget+"!");
+}
+function pilihIkan(s,btn){
+  audio();if(pancingDone)return;
+  if(s===pancingTarget){
+    goodS();confetti();
+    btn.style.transition="transform .5s,opacity .5s";btn.style.transform="translateY(-70px) scale(.8)";btn.style.opacity="0";
+    pancingCaught++;
+    $("pancingTarget").textContent="Tangkap: "+pancingTarget+" · Tertangkap: "+(mastery.pancing||0)+"/30";
+    speak("Dapat "+s+"! Total tangkapanmu "+" "+(mastery.pancing||0)+".");addSuccess("pancing",1);
+    btn.disabled=true;
+    if(false){
+      // ronde lama 5 tangkapan diganti hitungan total 30
+    }else{
+      // Target berikutnya WAJIB dari ikan yang masih tampil di layar (tidak boleh simbol yang sudah hilang)
+      const sisa=$$("#pond .fishBtn:not([disabled])").map(b=>b.dataset.sym);
+      if(!sisa.length){
+        praiseShow($("pancingPraise"),"Semua ikan tertangkap! Ronde baru, ya!");
+        pancingTarget="";
+        $("pancingTarget").textContent="Sebentar, ikan baru datang… · Tertangkap: "+(mastery.pancing||0)+"/30";
+        setTimeout(()=>{if(current==="pancing")startPancing();},1800);
+        return;
+      }
+      pancingTarget=sisa[Math.floor(Math.random()*sisa.length)];
+      $("pancingTarget").textContent="Tangkap: "+pancingTarget+" · Tertangkap: "+(mastery.pancing||0)+"/30";
+      speak("Berikutnya tangkap "+pancingTarget+"!");
+    }
+  }else{
+    softS();btn.classList.remove("wiggle");void btn.offsetWidth;btn.classList.add("wiggle");
+    speak("Itu "+s+". Cari "+pancingTarget+", ya!");
+  }
+}
+$("pancingRepeat").addEventListener("click",startPancing);
+
+/* ================= LABIRIN ================= */
+let labStarted=false;
+const LC=5,LR=6,LCELL=120;
+let mazeWalls=[],labPos={x:0,y:0},labNums=new Map(),labNext=1;
+function mazeGen(){
+  const visited=new Set(),stack=[[0,0]];visited.add("0,0");
+  const walls=[];
+  for(let y=0;y<LR;y++){walls.push([]);for(let x=0;x<LC;x++)walls[y].push([true,true,true,true]);} // N,E,S,W
+  while(stack.length){
+    const [cx,cy]=stack[stack.length-1];
+    const nb=[];
+    [[0,-1,0,2],[1,0,1,3],[0,1,2,0],[-1,0,3,1]].forEach(d=>{
+      const nx=cx+d[0],ny=cy+d[1];
+      if(nx>=0&&nx<LC&&ny>=0&&ny<LR&&!visited.has(nx+","+ny))nb.push([nx,ny,d[2],d[3]]);
+    });
+    if(!nb.length){stack.pop();continue;}
+    const [nx,ny,w1,w2]=nb[Math.floor(Math.random()*nb.length)];
+    walls[cy][cx][w1]=false;walls[ny][nx][w2]=false;
+    visited.add(nx+","+ny);stack.push([nx,ny]);
+  }
+  return walls;
+}
+function drawMaze(){
+  const svg=$("mazeSvg");
+  let h=`<rect width="600" height="720" rx="24" fill="#f7ead0"/>`;
+  for(let y=0;y<LR;y++)for(let x=0;x<LC;x++){
+    if((x+y)%2===0)h+=`<rect x="${x*120}" y="${y*120}" width="120" height="120" fill="#fff7e6" opacity=".5"/>`;
+  }
+  // pagar semak: lingkaran-lingkaran hijau sepanjang dinding (digambar SEBELUM angka agar angka tidak tertutup)
+  const bush=(cx,cy,r)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#58b368" stroke="#2f7d32" stroke-width="3"/>`;
+  for(let y=0;y<LR;y++)for(let x=0;x<LC;x++){
+    const w=mazeWalls[y][x],ox=x*120,oy=y*120;
+    if(w[0])for(let i=0;i<6;i++)h+=bush(ox+10+i*20,oy+8,13);
+    if(w[2])for(let i=0;i<6;i++)h+=bush(ox+10+i*20,oy+112,13);
+    if(w[3])for(let i=0;i<6;i++)h+=bush(ox+8,oy+10+i*20,13);
+    if(w[1])for(let i=0;i<6;i++)h+=bush(ox+112,oy+10+i*20,13);
+  }
+  // angka (di atas semak)
+  labNums.forEach((n,key)=>{
+    const [x,y]=key.split(",").map(Number);
+    const got=n<labNext;
+    const isTarget=n===labNext;
+    h+=`<circle cx="${x*120+60}" cy="${y*120+60}" r="${isTarget?42:36}" fill="${got?"#bfe3c6":isTarget?"#ffd43b":"#e9ecef"}" stroke="#563b3b" stroke-width="5"/>`;
+    h+=`<text x="${x*120+60}" y="${y*120+72}" text-anchor="middle" font-size="42" font-weight="900" fill="#4a3421" font-family="inherit">${got?"✓":n}</text>`;
+    if(isTarget)h+=`<circle cx="${x*120+60}" cy="${y*120+60}" r="50" fill="none" stroke="#ffb84d" stroke-width="5" stroke-dasharray="10 8"/>`;
+  });
+  svg.innerHTML=h;
+  const bt=$("bearToken"),wrap=$("mazeWrap");
+  const sx=wrap.clientWidth/600;
+  bt.style.left=(labPos.x*120*sx)+"px";bt.style.top=(labPos.y*120*sx)+"px";
+  bt.style.width=(120*sx)+"px";
+}
+function labTryMove(nx,ny){
+  if(nx<0||nx>=LC||ny<0||ny>=LR)return;
+  const dx=nx-labPos.x,dy=ny-labPos.y;
+  const w=mazeWalls[labPos.y][labPos.x];
+  const blocked=(dy===-1&&w[0])||(dx===1&&w[1])||(dy===1&&w[2])||(dx===-1&&w[3]);
+  if(blocked){softS();return;}
+  if(Math.abs(dx)+Math.abs(dy)!==1)return;
+  labPos={x:nx,y:ny};tone(600,800,.12,0);
+  const key=nx+","+ny,n=labNums.get(key);
+  if(n===labNext){
+    goodS();labNext++;confetti();addSuccess("labirin",1);
+    speak("Dapat angka "+n+"! Berikutnya "+(labNext<=10?WORDS[labNext-1]:"selesai")+".");
+    if(labNext>10){
+      $("labirinTarget").textContent="Beruang sampai tujuan! 🎉";
+      speak("Hebat! Beruang menemukan semua angka!");
+      setTimeout(()=>{if(current==="labirin")startLabirin();},2600);
+    }else $("labirinTarget").textContent="Cari angka "+labNext;
+  }
+  drawMaze(String(nx+","+ny)===undefined);
+}
+function startLabirin(){
+  mazeWalls=mazeGen();
+  labPos={x:0,y:0};labNext=1;labNums=new Map();
+  const cells=[];
+  for(let y=0;y<LR;y++)for(let x=0;x<LC;x++)cells.push([x,y]);
+  cells.sort(()=>Math.random()-.5);
+  for(let n=1;n<=10;n++)labNums.set(cells[n-1].join(","),n);
+  $("labirinTarget").textContent="Cari angka 1";
+  drawMaze();
+  speak("Bantu beruang mencari angka satu!");
+  $("mazeWrap").onclick=ev=>{
+    const r=$("mazeSvg").getBoundingClientRect();
+    const gx=Math.floor((ev.clientX-r.left)/r.width*LC),gy=Math.floor((ev.clientY-r.top)/r.height*LR);
+    labTryMove(gx,gy);
+  };
+}
+function stopLab(){}
+$("labirinRepeat").addEventListener("click",startLabirin);
+
+/* ================= PUZZLE ================= */
+let puzzleStarted=false,puzzGrid=3,puzzSel=null,puzzSolved=0,puzzAnimal=0;
+const ANIMALS=[
+  {name:"Kucing",svg:`<svg viewBox="0 0 300 300"><circle cx="72" cy="66" r="34" fill="#ffa94d" stroke="#563b3b" stroke-width="7"/><path d="M48 44 L74 78 L44 84Z" fill="#ffa94d" stroke="#563b3b" stroke-width="6" stroke-linejoin="round"/><path d="M96 44 L70 78 L100 84Z" fill="#ffa94d" stroke="#563b3b" stroke-width="6" stroke-linejoin="round"/><circle cx="228" cy="66" r="34" fill="#ffa94d" stroke="#563b3b" stroke-width="7"/><path d="M252 44 L226 78 L256 84Z" fill="#ffa94d" stroke="#563b3b" stroke-width="6" stroke-linejoin="round"/><path d="M204 44 L230 78 L200 84Z" fill="#ffa94d" stroke="#563b3b" stroke-width="6" stroke-linejoin="round"/><circle cx="150" cy="158" r="104" fill="#ffa94d" stroke="#563b3b" stroke-width="7"/><ellipse cx="150" cy="192" rx="44" ry="32" fill="#fff3bf" stroke="#563b3b" stroke-width="6"/><circle cx="112" cy="146" r="10" fill="#35211c"/><circle cx="188" cy="146" r="10" fill="#35211c"/><circle cx="116" cy="142" r="3.6" fill="#fff"/><circle cx="192" cy="142" r="3.6" fill="#fff"/><ellipse cx="92" cy="182" rx="16" ry="10" fill="#ffa8b8"/><ellipse cx="208" cy="182" rx="16" ry="10" fill="#ffa8b8"/><path d="M150 168 l-10 12 h20Z" fill="#ff8787" stroke="#563b3b" stroke-width="5" stroke-linejoin="round"/><path d="M150 180 q0 14 -16 10 M150 180 q0 14 16 10" fill="none" stroke="#563b3b" stroke-width="5" stroke-linecap="round"/><path d="M52 176 h44 M56 196 h40 M248 176 h-44 M244 196 h-40" stroke="#563b3b" stroke-width="5" stroke-linecap="round"/></svg>`},
+  {name:"Katak",svg:`<svg viewBox="0 0 300 300"><circle cx="92" cy="86" r="34" fill="#69db7c" stroke="#563b3b" stroke-width="7"/><circle cx="208" cy="86" r="34" fill="#69db7c" stroke="#563b3b" stroke-width="7"/><circle cx="92" cy="86" r="18" fill="#fff" stroke="#563b3b" stroke-width="6"/><circle cx="208" cy="86" r="18" fill="#fff" stroke="#563b3b" stroke-width="6"/><circle cx="92" cy="88" r="8" fill="#35211c"/><circle cx="208" cy="88" r="8" fill="#35211c"/><circle cx="95" cy="85" r="3" fill="#fff"/><circle cx="211" cy="85" r="3" fill="#fff"/><ellipse cx="150" cy="186" rx="108" ry="88" fill="#69db7c" stroke="#563b3b" stroke-width="7"/><ellipse cx="150" cy="230" rx="54" ry="36" fill="#d3f9d8" stroke="#8fd19a" stroke-width="5"/><path d="M112 184 q38 24 76 0" fill="none" stroke="#563b3b" stroke-width="7" stroke-linecap="round"/><ellipse cx="84" cy="168" rx="15" ry="9" fill="#ffa8b8"/><ellipse cx="216" cy="168" rx="15" ry="9" fill="#ffa8b8"/></svg>`},
+  {name:"Beruang",svg:`<svg viewBox="0 0 300 300"><circle cx="74" cy="72" r="36" fill="#d69f6b" stroke="#563b3b" stroke-width="7"/><circle cx="226" cy="72" r="36" fill="#d69f6b" stroke="#563b3b" stroke-width="7"/><circle cx="74" cy="72" r="17" fill="#fae7cb"/><circle cx="226" cy="72" r="17" fill="#fae7cb"/><circle cx="150" cy="162" r="106" fill="#d69f6b" stroke="#563b3b" stroke-width="7"/><ellipse cx="150" cy="200" rx="48" ry="36" fill="#fae7cb" stroke="#563b3b" stroke-width="6"/><circle cx="110" cy="150" r="10" fill="#35211c"/><circle cx="190" cy="150" r="10" fill="#35211c"/><circle cx="114" cy="146" r="3.6" fill="#fff"/><circle cx="194" cy="146" r="3.6" fill="#fff"/><ellipse cx="150" cy="186" rx="15" ry="11" fill="#563b3b"/><path d="M150 197 v12 M128 216 q22 14 44 0" fill="none" stroke="#563b3b" stroke-width="6" stroke-linecap="round"/><ellipse cx="86" cy="186" rx="16" ry="10" fill="#ffa8b8"/><ellipse cx="214" cy="186" rx="16" ry="10" fill="#ffa8b8"/></svg>`}
+];
+function tileSVG(animal,gx,gy,g){
+  const s=300/g;
+  return `<svg viewBox="${gx*s} ${gy*s} ${s} ${s}" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block">${tileInner(animal)}</svg>`;
+}
+function tileInner(animal){
+  // salin isi svg hewan tanpa tag luar veg: ambil antara > pertama dan </svg>
+  const m=animal.match(/>([\s\S]*)<\/svg>/);
+  return m?m[1]:animal;
+}
+function startPuzzle(){
+  puzzAnimal=(puzzAnimal+1)%ANIMALS.length;
+  const A=ANIMALS[puzzAnimal],g=puzzGrid,total=g*g;
+  const board=$("puzzBoard");board.innerHTML="";
+  const guide=document.createElement("div");guide.id="puzzGuide";
+  guide.innerHTML=`<svg viewBox="0 0 300 300" style="width:100%;height:100%">${tileInner(A.svg)}</svg>`;
+  board.appendChild(guide);
+  puzzSolved=0;puzzSel=null;
+  for(let i=0;i<total;i++){
+    const gx=i%g,gy=Math.floor(i/g);
+    const slot=document.createElement("div");slot.className="puzzSlot";
+    slot.style.left=(gx*100/g)+"%";slot.style.top=(gy*100/g)+"%";
+    slot.style.width=(100/g)+"%";slot.style.height=(100/g)+"%";
+    slot.dataset.idx=i;slot.dataset.filled="";
+    slot.addEventListener("click",()=>slotTap(i));
+    board.appendChild(slot);
+  }
+  const tray=$("puzzTray");tray.innerHTML="";
+  const pieces=[];
+  for(let i=0;i<total;i++)pieces.push(i);
+  pieces.sort(()=>Math.random()-.5);
+  pieces.forEach(pid=>{
+    const b=document.createElement("button");b.className="puzzPiece";b.dataset.pid=pid;
+    b.innerHTML=tileSVG(A.svg,pid%g,Math.floor(pid/g),g);
+    b.setAttribute("aria-label","Potongan hewan");
+    b.addEventListener("click",()=>pieceTap(b,pid));
+    tray.appendChild(b);
+  });
+  $("puzzleTarget").textContent="Susun gambar "+A.name+"! Potongan benar: 0 dari "+total;
+  $("puzzlePraise").style.display="none";
+  speak("Susun gambar "+A.name+"!");
+}
+function pieceTap(btn,pid){
+  audio();
+  $$(".puzzPiece").forEach(x=>x.classList.remove("sel"));
+  puzzSel={btn,pid};btn.classList.add("sel");
+  popS(3);speak("Ketuk tempat potongannya!");
+}
+function slotTap(idx){
+  if(!puzzSel)return;
+  const slot=$( "puzzBoard").children[idx+1]; // +guide
+  if(puzzSel.pid===idx){
+    goodS();
+    slot.innerHTML=tileSVG(ANIMALS[puzzAnimal].svg,idx%puzzGrid,Math.floor(idx/puzzGrid),puzzGrid);
+    slot.dataset.filled="1";addSuccess("puzzle",1);
+    puzzSel.btn.remove();puzzSel=null;puzzSolved++;
+    const total=puzzGrid*puzzGrid;
+    $("puzzleTarget").textContent="Potongan benar: "+puzzSolved+" dari "+total;
+    if(puzzSolved>=total){
+      confetti();
+      praiseShow($("puzzlePraise"),"Gambar "+ANIMALS[puzzAnimal].name+" selesai! Hebat!");
+      setTimeout(()=>{if(current==="puzzle")startPuzzle();},2800);
+    }else speak("Tepat! "+puzzSolved+" dari "+total+".");
+  }else{
+    softS();slot.classList.remove("wiggle");void slot.offsetWidth;slot.classList.add("wiggle");
+    speak("Itu bukan tempatnya. Coba yang lain!");
+  }
+}
+$("puzzleRepeat").addEventListener("click",startPuzzle);
+
+/* suara tombol baca-ulang per modul */
+const SAY={
+  telur:()=>speak("Masukkan "+WORDS[target-1]+" telur ke sarang!"),
+  balon:()=>updateBalonHud(),
+  eskrim:()=>speak("Pesanan: "+eskrimOrder.map(i=>RASA[i].n).join(", ")),
+  kereta:()=>speak("Pasang gerbong berurutan: "+keretaSeq.join(", ")+". Berikutnya "+(keretaSeq[keretaDone]||"selesai")+"."),
+  pancing:()=>speak("Tangkap ikan bergambar "+pancingTarget+"!"),
+  labirin:()=>speak(labNext<=10?("Bantu beruang mencari angka "+WORDS[labNext-1]+"!"):"Hebat, beruang sampai tujuan!"),
+  puzzle:()=>speak("Susun gambar "+ANIMALS[puzzAnimal].name+"!")
+};
+$$("[data-say]").forEach(b=>b.addEventListener("click",()=>{audio();const f=SAY[b.dataset.say];if(f)f();}));
+
+/* panel orang tua */
+function renderProgress(){updatePills();
+  const g=$("progGrid");if(!g)return;g.innerHTML="";
+  for(let n=1;n<=10;n++){
+    const c=document.createElement("div");
+    c.className="progCell"+((progress[n]||0)>=3?" done":"");
+    c.textContent=(progress[n]||0)>=3?"✓":String(n);
+    c.title="Berhasil "+(progress[n]||0)+"x";
+    g.appendChild(c);
+  }
+}
+let holdTimer=null;
+const openParent=()=>{$("parentWrap").style.display="flex";renderProgress();};
+$("menuParent").addEventListener("pointerdown",()=>{holdTimer=setTimeout(openParent,1000);});
+["pointerup","pointerleave","pointercancel"].forEach(ev=>$("menuParent").addEventListener(ev,()=>clearTimeout(holdTimer)));
+$("menuParent").addEventListener("click",()=>setTimeout(()=>{if($("parentWrap").style.display!=="flex")openParent();},1100));
+$("closeParent").addEventListener("click",()=>{$("parentWrap").style.display="none";});
+$("resetProg").addEventListener("click",()=>{progress={};try{localStorage.removeItem("sarang-progress");}catch(e){}renderProgress();});
+$("rangeSel").addEventListener("change",e=>{rangeMax=parseInt(e.target.value,10);if(telurStarted)startTelur();});
+$("voiceChk").addEventListener("change",e=>{voiceOn=e.target.checked;if(!voiceOn&&"speechSynthesis" in window)speechSynthesis.cancel();});
+window.addEventListener("resize",()=>{if(current==="labirin")drawMaze(false);});
+updatePills();
+/* Tautan langsung per modul: ?m=telur|balon|eskrim|kereta|pancing|labirin|puzzle */
+try{const __q=new URLSearchParams(location.search).get("m");if(__q&&document.getElementById("scr-"+__q))show(__q);}catch(e){}
+</script>
+</body>
+</html>
